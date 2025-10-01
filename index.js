@@ -1,0 +1,46 @@
+import express from "express";
+import dotenv from "dotenv";
+import cors from "cors";
+import connectDB from "./config/connectDB.js";
+import AdminRouter from "./routes/admin.route.js";
+import ProductRouter from "./routes/product.route.js";
+import OrderRouter from "./routes/order.routes.js";
+import PaystackRouter from "./routes/paystack.js";
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+app.use(
+  cors({
+    origin: ["http://localhost:5173", "https://wig-shop-client.vercel.app"],
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    credentials: true,
+  })
+);
+
+app.use(express.json());
+
+app.use("/api/products", ProductRouter);
+app.use("/api/orders", OrderRouter);
+app.use("/api/admin", AdminRouter);
+app.use("/api/paystack", PaystackRouter);
+
+app.use((req, res, next) => {
+  res.status(404).json({ success: false, message: "Route not found" });
+});
+
+// Error handler middleware
+app.use((err, req, res, next) => {
+  console.error(err.stack); // log full error to console
+  res.status(err.statusCode || 500).json({
+    success: false,
+    message: err.message || "Server Error",
+  });
+});
+
+connectDB().then(
+  app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+  })
+);
